@@ -174,28 +174,17 @@ public class WallClock {
  
     private void drawDashes(Graphics2D g2, int dashLength, int numberOfDashes){
         
+        int angleBetweenDashes = 360 / numberOfDashes;
+        int dashLineAngle = -90;
+        
         for (int i = 0; i < numberOfDashes; i++){
             
-            Point temp = DrawingHelpers.getPointOf(getRadius(), 90 - (i * 360 / numberOfDashes));
+            Point temp = DrawingHelpers.getPointOf(getRadius(), 90 - (i * angleBetweenDashes));
             Point dashPoint = new Point(getCenterPoint().x + temp.x, getCenterPoint().y - temp.y);
-             
-            Point targetPoint = new Point(getCenterPoint().x - dashPoint.x, dashPoint.y - getCenterPoint().y);
-            int angle = (int) Math.round(Math.toDegrees(Math.acos(Math.abs(targetPoint.x * 1.0) / getRadius())));
             
-            if (targetPoint.x < 0)
-            {
-                if (targetPoint.y < 0)
-                    angle = 180 + angle;
-                else
-                    angle = 180 - angle;
-            }
-            else
-            {
-                if (targetPoint.y < 0)
-                    angle = -angle;
-            }
+            DrawingHelpers.drawLine(g2, dashLength, dashPoint, dashLineAngle);
             
-            DrawingHelpers.drawLine(g2, dashLength, dashPoint, angle);
+            dashLineAngle -= angleBetweenDashes;
         }
         
     }
@@ -232,7 +221,6 @@ public class WallClock {
         
         g2.setColor(getMinutesArmColor());
         g2.setStroke(new BasicStroke(getMinutesArmThickness(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
         
         int temp_angle = 90 - (minute * 360 / 60);
         double angle = temp_angle - (second * ((360 / 60) * 1.0 / 60));

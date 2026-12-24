@@ -182,7 +182,7 @@ public class JMainWindow extends JFrame{
         
         Date currentTime = new Date();
         
-        if (_previousSecond != currentTime.getSeconds() && _clockTickSoundToggle.isSelected())
+        if (_previousSecond != currentTime.getSeconds() && _clockTickSoundToggle.isSelected() && _previousSecond != -1)
             playTickSound();
 
         _previousSecond = (byte) currentTime.getSeconds();
@@ -240,11 +240,11 @@ public class JMainWindow extends JFrame{
     
     private final JPanel _clockPanel;
     private final WallClock _clock = new WallClock(100, new Point(100, 100));
-    private final Timer _refreshTimer = new Timer(500, this::refreshTimerAction);
+    private final Timer _refreshTimer = new Timer(100, this::refreshTimerAction);
     private final JPanel _jPnlFooter = new JPanel();
     private SoundPlayer _tickSoundPlayer;
-    private JPopupMenu _clockPopUpMenu = new JPopupMenu("Clock Menu");
-    private JCheckBoxMenuItem _clockTickSoundToggle = new JCheckBoxMenuItem("Sound On", GUIResources.soundOnIcon, true);
+    private final JPopupMenu _clockPopUpMenu = new JPopupMenu("Clock Menu");
+    private final JCheckBoxMenuItem _clockTickSoundToggle = new JCheckBoxMenuItem("Sound On", GUIResources.soundOnIcon, true);
 
-    private byte _previousSecond = 0; 
+    private byte _previousSecond = -1; 
 }
