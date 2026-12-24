@@ -17,21 +17,35 @@ import java.awt.Image;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URI;
 import java.util.Date;
 import javax.swing.ImageIcon;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 
 public class JMainWindow extends JFrame{
 
+    private void initialize_clockPopUpMenu(){
+        
+        // _clockTickSoundToggle
+        _clockTickSoundToggle.setFont(new Font("Comic Sans MS", Font.BOLD, 20));
+        _clockTickSoundToggle.setForeground(Color.BLACK);
+        _clockTickSoundToggle.addItemListener(this::_clockTickSoundToggle_StateChanged);
+        
+        _clockPopUpMenu.add(_clockTickSoundToggle);
+    }
+    
     private void initializeFooter(){
         
         Dimension logoDimensions = new Dimension(20, 20);
@@ -86,6 +100,20 @@ public class JMainWindow extends JFrame{
         _jPnlFooter.add(jLblMalekALtamimiLogoDisplay, GridBagConstraintsBuilder.CreateConstraint(1, 0, 0.0, 0.0, GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(3, 3, 3, 3)));
     }
     
+    private void initializeSoundPlayers(){
+        
+        try{
+            
+            _tickSoundPlayer = new SoundPlayer(GUIResources.tickSoundPath);
+            
+        }
+        catch (Exception any)
+        {
+            JOptionPane.showMessageDialog(this, "Error loading sound files!", "Clock - sound error", JOptionPane.ERROR_MESSAGE);
+        }
+        
+    }
+    
     private void initializeComponents(){
         
         // this JFrame
@@ -99,23 +127,14 @@ public class JMainWindow extends JFrame{
         // _clockPanel
         this.add(_clockPanel, GridBagConstraintsBuilder.CreateConstraint(0, 0, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH));
         
+        // _clockPopUpMenu
+        initialize_clockPopUpMenu();
+        _clockPanel.setComponentPopupMenu(_clockPopUpMenu);
+        
         // _jPnlFooter
         initializeFooter();
         this.add(_jPnlFooter, GridBagConstraintsBuilder.CreateConstraint(0, 1, 1.0, 0.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(3, 10, 3, 10)));
-    }
     
-    private void initializeSoundPlayers(){
-        
-        try{
-            
-            _tickSoundPlayer = new SoundPlayer(GUIResources.tickSoundPath);
-            
-        }
-        catch (Exception any)
-        {
-            JOptionPane.showMessageDialog(this, "Error loading sound files!", "Clock - sound error", JOptionPane.ERROR_MESSAGE);
-        }
-        
     }
     
     public JMainWindow(){
@@ -163,11 +182,10 @@ public class JMainWindow extends JFrame{
         
         Date currentTime = new Date();
         
-        if (_previousSecond != currentTime.getSeconds())
-        {
+        if (_previousSecond != currentTime.getSeconds() && _clockTickSoundToggle.isSelected())
             playTickSound();
-            _previousSecond = (byte) currentTime.getSeconds();
-        }
+
+        _previousSecond = (byte) currentTime.getSeconds();
         
         _clockPanel.repaint();
     }
@@ -205,12 +223,28 @@ public class JMainWindow extends JFrame{
         
     }
 
+    private void _clockTickSoundToggle_StateChanged(ItemEvent e){
+        
+        if (_clockTickSoundToggle.isSelected())
+        {
+            _clockTickSoundToggle.setText("Sound On");
+            _clockTickSoundToggle.setIcon(GUIResources.soundOnIcon);
+        }
+        else
+        {
+            _clockTickSoundToggle.setText("Sound Off");
+            _clockTickSoundToggle.setIcon(GUIResources.soundOffIcon);
+        }
+        
+    }
+    
     private final JPanel _clockPanel;
     private final WallClock _clock = new WallClock(100, new Point(100, 100));
     private final Timer _refreshTimer = new Timer(500, this::refreshTimerAction);
     private final JPanel _jPnlFooter = new JPanel();
     private SoundPlayer _tickSoundPlayer;
-    
+    private JPopupMenu _clockPopUpMenu = new JPopupMenu("Clock Menu");
+    private JCheckBoxMenuItem _clockTickSoundToggle = new JCheckBoxMenuItem("Sound On", GUIResources.soundOnIcon, true);
+
     private byte _previousSecond = 0; 
-    
 }
