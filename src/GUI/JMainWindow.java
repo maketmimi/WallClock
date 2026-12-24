@@ -1,0 +1,216 @@
+package GUI;
+
+import GUI.helpers.ComponentFactory;
+import GUI.helpers.GUIResources;
+import GUI.helpers.GridBagConstraintsBuilder;
+import core.helpers.SoundPlayer;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Image;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.net.URI;
+import java.util.Date;
+import javax.swing.ImageIcon;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+
+
+public class JMainWindow extends JFrame{
+
+    private void initializeFooter(){
+        
+        Dimension logoDimensions = new Dimension(20, 20);
+        
+        JLabel jLblMalekALtamimiLogoDisplay = new JLabel();
+        jLblMalekALtamimiLogoDisplay.setPreferredSize(logoDimensions);
+        jLblMalekALtamimiLogoDisplay.setHorizontalAlignment(JLabel.CENTER);
+        jLblMalekALtamimiLogoDisplay.setIcon(new ImageIcon(GUIResources.malekAltamimiLogo.getScaledInstance(logoDimensions.width, logoDimensions.height, Image.SCALE_SMOOTH)));
+        jLblMalekALtamimiLogoDisplay.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        jLblMalekALtamimiLogoDisplay.setToolTipText("Click to visit Altamimi.ly");
+        jLblMalekALtamimiLogoDisplay.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+
+                malekAltamimiPorfolioLinkClicked(e);
+
+            }
+
+        });
+
+        
+        JLabel jLblMalekAltamimiPortfolioLink = ComponentFactory.CreateSimpleJLable("Altamimi.ly", Color.BLACK, JLabel.CENTER, new Font("Comic Sans MS", Font.BOLD, 15));
+        jLblMalekAltamimiPortfolioLink.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        jLblMalekAltamimiPortfolioLink.setToolTipText("Click to visit Altamimi.ly");
+        jLblMalekAltamimiPortfolioLink.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+
+                malekAltamimiPorfolioLinkClicked(e);
+
+            }
+            
+            @Override
+            public void mouseExited(MouseEvent e) {
+
+                malekAltamimiPorfolioLinkMouseExited(e);
+
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                
+                malekAltamimiPorfolioLinkMouseEntered(e);
+            
+            }
+            
+        });
+        
+        _jPnlFooter.setLayout(new GridBagLayout());
+        _jPnlFooter.setOpaque(false);
+        _jPnlFooter.add(jLblMalekAltamimiPortfolioLink, GridBagConstraintsBuilder.CreateConstraint(0, 0, 0.0, 0.0, GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(3, 3, 3, 3)));
+        _jPnlFooter.add(jLblMalekALtamimiLogoDisplay, GridBagConstraintsBuilder.CreateConstraint(1, 0, 0.0, 0.0, GridBagConstraints.CENTER, GridBagConstraints.NONE, new Insets(3, 3, 3, 3)));
+    }
+    
+    private void initializeComponents(){
+        
+        // this JFrame
+        this.setTitle("Clock");
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setIconImage(GUIResources.appIocn);
+        this.setLocationRelativeTo(null);
+        this.setMinimumSize(new Dimension(300, 300));
+        this.setLayout(new GridBagLayout());
+
+        // _clockPanel
+        this.add(_clockPanel, GridBagConstraintsBuilder.CreateConstraint(0, 0, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH));
+        
+        // _jPnlFooter
+        initializeFooter();
+        this.add(_jPnlFooter, GridBagConstraintsBuilder.CreateConstraint(0, 1, 1.0, 0.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH, new Insets(3, 10, 3, 10)));
+    }
+    
+    private void initializeSoundPlayers(){
+        
+        try{
+            
+            _tickSoundPlayer = new SoundPlayer(GUIResources.tickSoundPath);
+            
+        }
+        catch (Exception any)
+        {
+            JOptionPane.showMessageDialog(this, "Error loading sound files!", "Clock - sound error", JOptionPane.ERROR_MESSAGE);
+        }
+        
+    }
+    
+    public JMainWindow(){
+    
+        _clockPanel = new JPanel(){
+            @Override
+            protected void paintComponent(Graphics g) {
+
+                super.paintComponent(g);
+                paintClockPanel((Graphics2D) g);
+
+            }
+            
+        };
+        
+        initializeComponents();
+        initializeSoundPlayers();
+        
+        _refreshTimer.start();
+    }
+
+    private void paintClockPanel(Graphics2D g2){
+        
+        Date currentTime = new Date();
+        
+        int clockRadius = ((_clockPanel.getWidth() < _clockPanel.getHeight() ? _clockPanel.getWidth() : _clockPanel.getHeight()) / 2) - 20;
+        Point centerPoint = new Point(_clockPanel.getWidth() / 2, _clockPanel.getHeight() / 2);
+        
+        _clock.drawClock(g2, currentTime, clockRadius, centerPoint);
+    }
+    
+    private void playTickSound(){
+        
+        if (_tickSoundPlayer == null) return;
+        
+        if (_tickSoundPlayer.isPlaying())
+            _tickSoundPlayer.Stop();
+        
+        _tickSoundPlayer.rewindToStart();
+        _tickSoundPlayer.Play();
+        
+    }
+    
+    private void refreshTimerAction(ActionEvent e){
+        
+        Date currentTime = new Date();
+        
+        if (_previousSecond != currentTime.getSeconds())
+        {
+            playTickSound();
+            _previousSecond = (byte) currentTime.getSeconds();
+        }
+        
+        _clockPanel.repaint();
+    }
+    
+    private void malekAltamimiPorfolioLinkClicked(MouseEvent e){
+        
+        if (SwingUtilities.isLeftMouseButton(e))
+        {
+            try{
+
+                Desktop.getDesktop().browse(new URI(GUIResources.malekAltamimiPortfolioLink));
+
+            }
+            catch (Exception any)
+            {
+                // do nothing
+            }
+        }
+            
+    }
+    
+    private void malekAltamimiPorfolioLinkMouseEntered(MouseEvent e){
+        
+        JLabel linkLable = (JLabel) e.getSource();
+        
+        linkLable.setForeground(new Color(50, 50, 50));
+        
+    }
+    
+    private void malekAltamimiPorfolioLinkMouseExited(MouseEvent e){
+        
+        JLabel linkLable = (JLabel) e.getSource();
+        
+        linkLable.setForeground(Color.BLACK);
+        
+    }
+
+    private final JPanel _clockPanel;
+    private final WallClock _clock = new WallClock(100, new Point(100, 100));
+    private final Timer _refreshTimer = new Timer(500, this::refreshTimerAction);
+    private final JPanel _jPnlFooter = new JPanel();
+    private SoundPlayer _tickSoundPlayer;
+    
+    private byte _previousSecond = 0; 
+    
+}
