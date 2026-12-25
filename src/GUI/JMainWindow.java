@@ -42,7 +42,15 @@ public class JMainWindow extends JFrame{
         _clockTickSoundToggle.setForeground(Color.BLACK);
         _clockTickSoundToggle.addItemListener(this::_clockTickSoundToggle_StateChanged);
         
+        // fullScreenToggle
+        JCheckBoxMenuItem fullScreenToggle = new JCheckBoxMenuItem("Full Screen", false);
+        fullScreenToggle.setFont(new Font("Comic Sans MS", Font.BOLD, 20));
+        fullScreenToggle.setForeground(Color.BLACK);
+        fullScreenToggle.addItemListener(this::fullScreenToggle_StateChanged);
+        
         _clockPopUpMenu.add(_clockTickSoundToggle);
+        _clockPopUpMenu.addSeparator();
+        _clockPopUpMenu.add(fullScreenToggle);
     }
     
     private void initializeFooter(){
@@ -112,6 +120,19 @@ public class JMainWindow extends JFrame{
         }
         
     }
+
+    private void initializeClock(){
+        
+        _clock.setBorderColor(new Color(51, 70, 92));
+        _clock.setHoursDashesColor(new Color(226, 232, 240));
+        _clock.setMinutesDashesColor(new Color(100, 116, 139));
+        _clock.setMinutesArmColor(new Color(248, 250, 252));
+        _clock.setHoursArmColor(new Color(203, 213, 225));
+        _clock.setSecondsArmColor(new Color(34, 211, 238));
+        _clock.setCenterCircleColor(new Color(34, 211, 238));
+        _clock.setBackGroundColor(new Color(17, 28, 46));
+        
+    }
     
     private void initializeComponents(){
         
@@ -122,9 +143,13 @@ public class JMainWindow extends JFrame{
         this.setLocationRelativeTo(null);
         this.setMinimumSize(new Dimension(300, 300));
         this.setLayout(new GridBagLayout());
+        this.setLocationRelativeTo(null);
 
         // _clockPanel
         this.add(_clockPanel, GridBagConstraintsBuilder.CreateConstraint(0, 0, 1.0, 1.0, GridBagConstraints.CENTER, GridBagConstraints.BOTH));
+        
+        // _clock
+        initializeClock();
         
         // _clockPopUpMenu
         initialize_clockPopUpMenu();
@@ -237,6 +262,32 @@ public class JMainWindow extends JFrame{
         
     }
     
+    private void fullScreenToggle_StateChanged(ItemEvent e){
+        
+        this.dispose();
+        
+        boolean isFullScreen = ((JCheckBoxMenuItem) e.getSource()).isSelected();
+        
+        if (isFullScreen)
+        {
+            _previousSize = this.getSize();
+            _previousLocationOnScreen = this.getLocation();
+            _previousExtendedState = this.getExtendedState();
+            
+            this.setUndecorated(true);
+            this.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        }
+        else
+        {
+            this.setUndecorated(false);
+            this.setExtendedState(_previousExtendedState);
+            this.setSize(_previousSize);
+            this.setLocation(_previousLocationOnScreen);
+        }
+        
+        this.setVisible(true);
+    }
+    
     private final JPanel _clockPanel;
     private final WallClock _clock = new WallClock(100, new Point(100, 100));
     private final Timer _refreshTimer = new Timer(100, this::refreshTimerAction);
@@ -245,5 +296,10 @@ public class JMainWindow extends JFrame{
     private final JPopupMenu _clockPopUpMenu = new JPopupMenu("Clock Menu");
     private final JCheckBoxMenuItem _clockTickSoundToggle = new JCheckBoxMenuItem("Sound On", GUIResources.soundOnIcon, true);
 
+    // for full screen 
+    private Dimension _previousSize = null;
+    private Point _previousLocationOnScreen = null;
+    private int _previousExtendedState;
+    
     private byte _previousSecond = -1; 
 }

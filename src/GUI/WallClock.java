@@ -20,7 +20,25 @@ public class WallClock {
     private Color _hoursArmColor = Color.BLACK;
     private Color _minutesArmColor = Color.BLACK;
     private Color _secondsArmColor = Color.BLACK;
+    private Color _centerCircleColor = Color.BLACK;
+    private Color _backGroundColor = new Color(0, 0, 0, 0);
 
+    public Color getBackGroundColor() {
+        return _backGroundColor;
+    }
+
+    public void setBackGroundColor(Color _backGroundColor) {
+        this._backGroundColor = _backGroundColor;
+    }
+
+    public Color getCenterCircleColor() {
+        return _centerCircleColor;
+    }
+
+    public void setCenterCircleColor(Color _centerCircleColor) {
+        this._centerCircleColor = _centerCircleColor;
+    }
+    
     public Color getBorderColor() {
         return _borderColor;
     }
@@ -139,6 +157,12 @@ public class WallClock {
         
     }
     
+    private int getClockCenterCircleRadius(){
+        
+        return _radius / 25;
+        
+    }
+    
     public WallClock(int _radius, Point _centerPoint) {
         this._radius = _radius;
         this._centerPoint = _centerPoint;
@@ -148,12 +172,14 @@ public class WallClock {
 
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         
-        drawClockBorder(g2);
-        drawHoursDashes(g2);
+        drawClockBackground(g2);
         drawMinutesDashes(g2);
+        drawHoursDashes(g2);
+        drawClockBorder(g2);
         drawHoursArm(g2, time.getHours() % 12, time.getMinutes());
         drawMinutesArm(g2, time.getMinutes(), time.getSeconds());
         drawSecondsArm(g2, time.getSeconds());
+        drawClockCenter(g2);
     }
     
     public void drawClock(Graphics2D g2, Date time, int radius, Point centerPoint){
@@ -209,12 +235,13 @@ public class WallClock {
         
         g2.setColor(getHoursArmColor());
         g2.setStroke(new BasicStroke(getHoursArmThickness(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-
         
         int temp_angle = 90 - (hour * 360 / 12);
         double angle = temp_angle - (minute * ((360 / 12) * 1.0 / 60));
         
         DrawingHelpers.drawLine(g2, getHoursArmLength(), getCenterPoint(), angle);
+        // draw arm tail
+        DrawingHelpers.drawLine(g2, getHoursArmLength() / 4, getCenterPoint(), angle + 180);
     }
     
     private void drawMinutesArm(Graphics2D g2, int minute, int second){
@@ -226,6 +253,8 @@ public class WallClock {
         double angle = temp_angle - (second * ((360 / 60) * 1.0 / 60));
         
         DrawingHelpers.drawLine(g2, getMinutesArmLength(), getCenterPoint(), angle);
+        // draw arm tail
+        DrawingHelpers.drawLine(g2, getMinutesArmLength() / 4, getCenterPoint(), angle + 180);
     }
 
     private void drawSecondsArm(Graphics2D g2, int second){
@@ -233,7 +262,27 @@ public class WallClock {
         g2.setColor(getSecondsArmColor());
         g2.setStroke(new BasicStroke(getSecondsArmThickness(), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         
-        DrawingHelpers.drawLine(g2, getSecondsArmLength(), getCenterPoint(), 90 - (second * 360 / 60));
+        double angle = 90 - (second * 360 / 60);
+        
+        DrawingHelpers.drawLine(g2, getSecondsArmLength(), getCenterPoint(), angle);
+        // draw arm tail
+        DrawingHelpers.drawLine(g2, getSecondsArmLength() / 4, getCenterPoint(), angle + 180);
+    }
+    
+    private void drawClockCenter(Graphics2D g2){
+        
+        g2.setColor(getCenterCircleColor());
+        
+        DrawingHelpers.fillCircle(g2, getCenterPoint(), getClockCenterCircleRadius());
+    
+    }
+    
+    private void drawClockBackground(Graphics2D g2){
+        
+        g2.setColor(getBackGroundColor());
+        
+        DrawingHelpers.fillCircle(g2, getCenterPoint(), getRadius());
+        
     }
     
 }

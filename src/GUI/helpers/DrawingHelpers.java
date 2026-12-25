@@ -19,6 +19,12 @@ public final class DrawingHelpers {
         g2.drawOval(center.x - radius, center.y - radius, 2 * radius, 2 * radius);
         
     }
+    
+    public static void fillCircle(Graphics2D g2, Point center, int radius){
+        
+        g2.fillOval(center.x - radius, center.y - radius, 2 * radius, 2 * radius);
+        
+    }
  
     public static Point getPointOf(int r, int angle){
         
