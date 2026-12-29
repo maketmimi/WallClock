@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.RenderingHints;
+import java.time.ZonedDateTime;
 import java.util.Date;
 
 
@@ -168,7 +169,7 @@ public class WallClock {
         this._centerPoint = _centerPoint;
     }
     
-    public void drawClock(Graphics2D g2, Date time){
+    public void drawClock(Graphics2D g2, ZonedDateTime time){
 
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         
@@ -176,13 +177,13 @@ public class WallClock {
         drawMinutesDashes(g2);
         drawHoursDashes(g2);
         drawClockBorder(g2);
-        drawHoursArm(g2, time.getHours() % 12, time.getMinutes());
-        drawMinutesArm(g2, time.getMinutes(), time.getSeconds());
-        drawSecondsArm(g2, time.getSeconds());
+        drawHoursArm(g2, time.getHour() % 12, time.getMinute());
+        drawMinutesArm(g2, time.getMinute(), time.getSecond());
+        drawSecondsArm(g2, time.getSecond());
         drawClockCenter(g2);
     }
     
-    public void drawClock(Graphics2D g2, Date time, int radius, Point centerPoint){
+    public void drawClock(Graphics2D g2, ZonedDateTime time, int radius, Point centerPoint){
         
         setRadius(radius);
         setCenterPoint(centerPoint);

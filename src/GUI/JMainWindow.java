@@ -21,6 +21,7 @@ import java.awt.event.ItemEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URI;
+import java.time.ZonedDateTime;
 import java.util.Date;
 import javax.swing.ImageIcon;
 import javax.swing.JCheckBoxMenuItem;
@@ -140,7 +141,6 @@ public class JMainWindow extends JFrame{
         this.setTitle("Clock");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setIconImage(GUIResources.appIocn);
-        this.setLocationRelativeTo(null);
         this.setMinimumSize(new Dimension(300, 300));
         this.setLayout(new GridBagLayout());
         this.setLocationRelativeTo(null);
@@ -182,7 +182,7 @@ public class JMainWindow extends JFrame{
 
     private void paintClockPanel(Graphics2D g2){
         
-        Date currentTime = new Date();
+        ZonedDateTime currentTime = ZonedDateTime.now();
         
         int clockRadius = ((_clockPanel.getWidth() < _clockPanel.getHeight() ? _clockPanel.getWidth() : _clockPanel.getHeight()) / 2) - 20;
         Point centerPoint = new Point(_clockPanel.getWidth() / 2, _clockPanel.getHeight() / 2);
